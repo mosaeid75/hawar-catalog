@@ -1,0 +1,3 @@
+# HAWAR free servers. One subscription per line:
+#   Name | https://link
+# Add only free lists that their owners publish for everyone. This file is public.

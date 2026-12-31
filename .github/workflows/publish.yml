@@ -1,0 +1,27 @@
+name: Publish the catalog
+on:
+  push:
+    branches: [main]
+    paths: [sources.txt]
+  schedule:
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  sign:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install cryptography==46.0.3
+      - env:
+          HAWAR_CATALOG_SIGNING_KEY: ${{ secrets.HAWAR_CATALOG_SIGNING_KEY }}
+        run: |
+          test -n "$HAWAR_CATALOG_SIGNING_KEY" || { echo "::error::Add the secret HAWAR_CATALOG_SIGNING_KEY"; exit 1; }
+          python sign.py
+      - run: |
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add catalog.json
+          git commit -m "Sign the catalog"
+          git push
